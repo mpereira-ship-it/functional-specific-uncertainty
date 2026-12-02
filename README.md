@@ -2,64 +2,64 @@
 
 **Functional-Specific Uncertainty Propagation in Exact and Variational Bayesian Inference under Local Weak Information**
 
-This repository contains the computational materials supporting the article, including the synthetic experiment, the deterministic limiting experiment and the ISIS-2 illustration.
+This repository provides the code, data and numerical results for the synthetic experiment, the deterministic limiting experiment and the ISIS-2 illustration presented in the article.
 
-## Contents
+## Repository structure
 
-- `simulation/`: synthetic-data generator, numerical fitting and IJ procedures, summary code, fixed-data test fixtures, and original full-run exports. `archived/replicates` contains gzip-compressed CSVs with unmodified decompressed bytes. The original configuration, seeds and R session information are in `archived/metadata`.
-- `limit/`: deterministic Gaussian limiting-experiment integration, local refinement, gradient diagnostic, numerical results and convergence checks.
-- `isis2/`: aggregate published counts (not individual patient records), analysis code, numerical results and diagnostics. The counts come from Figure 5(b), ISIS-2 Collaborative Group (1988), *Lancet* 332, 349–360, DOI: 10.1016/S0140-6736(88)92833-4.
-- `plot_results.py`, `figures/`: generation of the four article figures and the archived figure PDFs.
-- `check_paper_tables.py`: checks selected numerical entries of the V4.1 LaTeX sources, supplied separately.
+| Path | Contents |
+|---|---|
+| `simulation/` | Data generation, model fitting, infinitesimal jackknife (IJ), summary statistics, replicate-level results and execution metadata. |
+| `limit/` | Deterministic integration, numerical refinement, gradient diagnostics and results. |
+| `isis2/` | Published aggregate counts, analysis code and results. |
+| `figures/`, `plot_results.py` | Article figures and plotting code. |
+| `verify_summaries.py`, `check_paper_tables.py` | Numerical verification scripts. |
 
-## Environment
+## Requirements
 
-The original R analysis used R 4.5.2 on x86_64 Linux with base R and OpenBLAS (see the saved session records). The deterministic Python analysis used Python 3.13.5 and the packages in `requirements.txt`. Use Linux for the fork-based R runner.
-
-## Quick reproduction (no refitting)
+The reference environment is x86_64 Linux, R 4.5.2 (base R with OpenBLAS) and Python 3.13.5. The parallel R runner requires Linux. Python dependencies are listed in `requirements.txt`.
 
 ```sh
-sha256sum -c SHA256SUMS.txt
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python plot_results.py
-python check_paper_tables.py /path/to/V4.1-sources
 ```
 
-The figure script reads the archived results; it overwrites the figure PDFs, so verify the archive before executing or work in a copy. The table-check command needs the two exact V4.1 TeX files. Generated PDF bytes can differ across plotting environments.
+## Reproduce the reported summaries and figures
 
-To recompute summary statistics from the full exported replicate CSVs without refitting (new output directory required):
+Run from the repository root:
 
 ```sh
+sha256sum -c SHA256SUMS.txt
 Rscript simulation/summarise_archived.R recomputed/summary
+python verify_summaries.py simulation/archived/summary recomputed/summary
+python plot_results.py
 ```
 
-This adapter reuses the original summary formulas; small floating-point differences due to CSV serialization are possible. The original per-replicate RDS checkpoints are not supplied. To compare the regenerated summaries with the archived summaries, run:
+These commands use the archived replicate-level results without refitting models. Use a fresh output directory for the summaries. The plotting script replaces the figure PDFs; run it in a working copy to preserve the archived files. Selected table entries can be checked against the matching manuscript and supplement LaTeX sources (distributed separately) using `python check_paper_tables.py /path/to/manuscript-sources`.
 
-```sh
-python3 verify_summaries.py simulation/archived/summary recomputed/summary
-```
+## Rerun the analyses
 
-## Full computational reproduction
+Use a separate working copy and fresh output directories.
 
-Use a separate working copy and new output directories. Do not overwrite the archived results.
+### Synthetic experiment
 
 ```sh
 export EXA_OUT="$PWD/recomputed/simulation"
 export EXA_WORKERS=4
 Rscript simulation/run.R --smoke
 Rscript simulation/summarise.R --smoke
-# Only for a deliberate full rerun, after the fixed-data checks succeed:
+```
+
+To rerun the complete experiment:
+
+```sh
 RUN_FINAL=YES Rscript simulation/run.R --final
 Rscript simulation/summarise.R --final
 ```
 
-The smoke mode uses one replicate per scenario (12 data sets in total) and six fixed-data checks. Across-replicate variances, standard deviations and IJ-to-sampling-variance ratios are therefore not estimable in smoke mode. Plots mark unavailable quantities rather than assigning them zero. Use a new output directory after changing the scripts, because the simulation configuration records their hashes.
+The smoke test uses 12 datasets; the full experiment uses 12,000. Across-replicate variance estimates are unavailable with one replicate per scenario. The distributed runner preserves the statistical functions and random-number streams of the original experiment. New runs create their own checkpoints; the archive contains replicate-level CSV exports, seeds, configuration and session records.
 
-The final run generates 12,000 data sets and fits multiple methods to each data set. The runner writes a fresh configuration and checkpoints; do not resume an original run with the repackaged scripts.
-
-For the limiting experiment, run in a separate copy:
+### Limiting experiment
 
 ```sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -68,10 +68,20 @@ python limit/58_A1_refinamiento.py
 python limit/58_A1_gradiente_activo.py
 ```
 
-The refinement step is required; inspect `58_A1_estado_convergencia.csv` for the final checks. The ISIS-2 analysis can be rerun with `Rscript isis2/analyse.R --check`; it writes a new timestamped directory under `isis2/resultados`. The figure script deliberately uses the archived ISIS-2 results, not any newly generated directory.
+The refinement step completes the numerical integration; final convergence checks are recorded in `limit/58_A1_estado_convergencia.csv`.
 
-## Computational provenance
+### ISIS-2
 
-The simulation runner now sources exactly the two function-definition blocks that it previously extracted from source files. File names, paths, and the configuration hash list were adapted for this repository. The scientific functions and original random streams are preserved. The original simulation summary formulas are also used in the CSV adapter. The complete exported data include the secondary reconstruction diagnostics generated by the original simulation, although the article does not report those comparisons. The original full-run configuration is retained as historical execution metadata; the repackaged script creates a different configuration hash list. The nine original and regenerated CSVs were previously recorded as byte-identical; the archived SHA-256 values match those records. The original summary's graphical warnings were zero-length arrows; its numerical summaries were unaffected.
+```sh
+Rscript isis2/analyse.R --check
+```
 
-**Verification status.** The archived replicate exports were used to regenerate the four summary files (46,836 entries compared, all within absolute tolerance 1e-12 and relative tolerance 1e-8). The six fixed-data checks and the 12-data-set smoke run completed on Linux. Figure regeneration and selected manuscript-table checks were also performed. These checks do not constitute a full rerun of the 12,000-data-set experiment. The plotting code handles unavailable smoke-mode statistics without assigning them numerical values.
+The ISIS-2 analysis writes results to a new timestamped directory. The article plotting script uses the archived results.
+
+## Numerical verification
+
+The archived replicate-level results reproduce the four summary files within absolute and relative tolerances of `1e-12` and `1e-8`, respectively. All 46,836 compared entries passed. The fixed-data checks and 12-dataset smoke test also completed successfully. These checks complement, rather than replace, a full computational rerun.
+
+## Data source
+
+The synthetic data are generated binomial counts. The ISIS-2 illustration uses aggregate counts from Figure 5(b) of ISIS-2 Collaborative Group (1988), *The Lancet*, 332, 349–360. DOI: [10.1016/S0140-6736(88)92833-4](https://doi.org/10.1016/S0140-6736(88)92833-4). No individual-level patient data are used.
