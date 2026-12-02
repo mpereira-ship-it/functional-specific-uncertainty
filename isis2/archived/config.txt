@@ -1,0 +1,9 @@
+ISIS-2 finite illustration; no simulation
+N fixed; all perturbations deterministic
+physical u ~ N(0,2.5^2 I); b uniform box; same target all methods
+Primary prior half-width 10; sensitivity 5,20
+No coverage, sampling bias, true sampling variance or theorem 6 claim
+list(low = c(gl = 17, gh_obj = 15, gh_vi = 7, gh_ref = 9), high = c(gl = 25, 
+gh_obj = 23, gh_vi = 9, gh_ref = 13))
+list(grad = 2e-07, hmin = 1e-07, fdgrad = 3e-06, obj = 1e-07, 
+    par = 2e-04, moments = 1e-04, ij = 0.002, fd = 0.002, geom = 1e-10)

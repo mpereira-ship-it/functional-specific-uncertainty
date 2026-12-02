@@ -1,0 +1,14 @@
+regime,kappa,prior,b0,delta,gh,gl,passed,n_failed
+original,1,uniform,-0.75,0.0,45,161,True,0
+original,1,uniform,0.45,0.0,45,161,True,0
+original,1,uniform,0.75,0.0,45,161,True,0
+original,1,uniform,0.45,0.035,45,161,True,0
+kappa3,3,uniform,-0.75,0.0,85,161,True,0
+kappa3,3,uniform,0.45,0.0,45,161,True,0
+kappa3,3,uniform,0.75,0.0,45,161,True,0
+c0,1,uniform,-0.75,0.0,45,161,True,0
+c0,1,uniform,0.45,0.0,45,161,True,0
+c0,1,uniform,0.75,0.0,45,161,True,0
+normal_prior,1,trunc_normal_0.5,-0.75,0.0,45,161,True,0
+normal_prior,1,trunc_normal_0.5,0.45,0.0,45,161,True,0
+normal_prior,1,trunc_normal_0.5,0.75,0.0,45,161,True,0

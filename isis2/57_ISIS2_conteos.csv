@@ -1,0 +1,7 @@
+age_group,age_index,treatment,assigned,deaths
+lt60,1,placebo,3650,211
+lt60,1,aspirin,3670,175
+60to69,2,placebo,3257,428
+60to69,2,aspirin,3199,327
+70plus,3,placebo,1693,377
+70plus,3,aspirin,1718,302

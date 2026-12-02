@@ -1,0 +1,7 @@
+# Synthetic experiment design
+
+See the manuscript and its supplementary computational specifications for the statistical model, priors, estimands, numerical orders, and interval definitions. The twelve scenarios cross n = 120, 300, 1200 with three correctly specified weak truths (-0.75, 0.45, 0.75) and one orthogonally misspecified case (b0 = 0.45, delta = 0.035). The final run uses 1,000 independent data sets per scenario, six binomial cells per data set, and master seed 2026112954 with L’Ecuyer–CMRG streams. Methods share each generated data set. The simulation design was documented before the final run, according to the available dated records; it was not formally preregistered. Deterministic limit calculations were conducted subsequently.
+
+The code identifiers remain unchanged for compatibility: plus = level contrast; minus = single-cell risk; logRR = weighted log risk ratio; curv = curvature contrast; free = Product VI; rvb = RVB; fixed = Fixed VI; profile_grid = Grid; M3_basal = analytic-margin envelope (AM). Archived complete raw outputs include secondary conditional/Laplace diagnostics not reported in the article. These are not additional experiments or evidence used in its conclusions.
+
+The three fixture files are used only for the executable validation mode. They are necessary inputs to the original runner’s fixed-data checks, not part of the 12,000 simulated data sets.
